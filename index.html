@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WL BÍBLIA VIRTUAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gold: #D4AF37;
+            --dark-bg: #1a1a1a;
+            --light-bg: #f5f5f5;
+            --text-dark: #333;
+            --text-light: #fff;
+            --accent: #8B7355;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: var(--text-dark);
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: var(--text-light);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-gold) 0%, var(--accent) 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 2em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeIn 1s ease;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        nav button:hover {
+            background: white;
+            color: var(--primary-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            animation: slideUp 0.5s ease;
+        }
+
+        /* Seções */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .light-mode .card {
+            background: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        /* Formulários */
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-gold);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-gold);
+            background: rgba(255,255,255,0.1);
+            color: inherit;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(212,175,55,0.3);
+        }
+
+        /* Botões */
+        .btn {
+            background: linear-gradient(135deg, var(--primary-gold) 0%, var(--accent) 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212,175,55,0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #666 0%, #888 100%);
+        }
+
+        /* Bíblia Reader */
+        .bible-reader {
+            line-height: 1.8;
+            font-size: 18px;
+        }
+
+        .verse {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .verse:hover {
+            background: rgba(212,175,55,0.1);
+        }
+
+        .verse-number {
+            color: var(--primary-gold);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .verse.highlighted-yellow {
+            background: rgba(255,255,0,0.3);
+        }
+
+        .verse.highlighted-green {
+            background: rgba(0,255,0,0.2);
+        }
+
+        .verse.highlighted-blue {
+            background: rgba(0,150,255,0.2);
+        }
+
+        .verse.highlighted-pink {
+            background: rgba(255,0,255,0.2);
+        }
+
+        /* Controles de Leitura */
+        .reading-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        /* Capas */
+        .cover-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .cover-option {
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .cover-option:hover {
+            transform: scale(1.05);
+            border-color: var(--primary-gold);
+        }
+
+        .cover-option.selected {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 20px rgba(212,175,55,0.5);
+        }
+
+        .cover-dourado {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+
+        .cover-madeira {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+        }
+
+        .cover-couro {
+            background: linear-gradient(135deg, #654321 0%, #8B4513 100%);
+        }
+
+        .cover-minimalista {
+            background: linear-gradient(135deg, #f0f0f0 0%, #d0d0d0 100%);
+            color: #333;
+        }
+
+        .cover-futurista {
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+        }
+
+        /* Favoritos e Marcações */
+        .favorites-list, .notes-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .favorite-item, .note-item {
+            background: rgba(212,175,55,0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-gold);
+        }
+
+        /* Estatísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-gold) 0%, var(--accent) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--primary-gold) 0%, var(--accent) 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Notificações */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--primary-gold);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: slideIn 0.5s ease;
+            z-index: 2000;
+            max-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            nav button {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+            .bible-reader {
+                font-size: 16px;
+            }
+
+            .stat-number {
+                font-size: 2em;
+            }
+        }
+
+        /* Modo Admin */
+        .admin-panel {
+            border: 3px solid #ff0000;
+            background: rgba(255,0,0,0.1);
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Busca */
+        .search-box {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .search-result-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(212,175,55,0.1);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .search-result-item:hover {
+            background: rgba(212,175,55,0.3);
+        }
+
+        /* Compartilhar */
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .share-btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .share-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .share-facebook {
+            background: #1877F2;
+            color: white;
+        }
+
+        .share-instagram {
+            background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+            color: white;
+        }
+
+        .share-twitter {
+            background: #1DA1F2;
+            color: white;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(212,175,55,0.3);
+            border-top: 4px solid var(--primary-gold);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <header>
+        <h1>✨ WL BÍBLIA VIRTUAL ✨</h1>
+        <nav>
+            <button onclick="showSection('home')">🏠 Início</button>
+            <button onclick="showSection('bible')">📖 Bíblia</button>
+            <button onclick="showSection('favorites')">⭐ Favoritos</button>
+            <button onclick="showSection('notes')">📝 Anotações</button>
+            <button onclick="showSection('covers')">🎨 Capas</button>
+            <button onclick="showSection('stats')">📊 Estatísticas</button>
+            <button onclick="showSection('settings')">⚙️ Configurações</button>
+            <button onclick="toggleTheme()">🌓 Tema</button>
+            <button onclick="showSection('login')" id="loginBtn">🔐 Login</button>
+            <button onclick="logout()" id="logoutBtn" style="display:none;">🚪 Sair</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- HOME -->
+        <div id="home" class="section active">
+            <div class="card">
+                <h2>Bem-vindo à WL BÍBLIA VIRTUAL</h2>
+                <p style="font-size: 1.2em; line-height: 1.8; margin: 20px 0;">
+                    Uma experiência moderna e completa para leitura, estudo e compartilhamento da Palavra de Deus.
+                </p>
+                <div style="text-align: center; margin: 30px 0;">
+                    <button class="btn" onclick="showSection('bible')">📖 Começar a Ler</button>
+                    <button class="btn btn-secondary" onclick="showSection('login')">🔐 Fazer Login</button>
+                </div>
+                
+                <h3 style="margin-top: 40px; color: var(--primary-gold);">✨ Recursos Principais</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+                    <div style="padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <h4>📖 Bíblia Completa</h4>
+                        <p>Antigo e Novo Testamento com navegação intuitiva</p>
+                    </div>
+                    <div style="padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <h4>🎨 Marcações Coloridas</h4>
+                        <p>Destaque versículos com cores personalizadas</p>
+                    </div>
+                    <div style="padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <h4>🔊 Leitura em Voz Alta</h4>
+                        <p>Ouça os versículos com voz natural</p>
+                    </div>
+                    <div style="padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <h4>📱 Compartilhamento</h4>
+                        <p>Compartilhe versículos nas redes sociais</p>
+                    </div>
+                    <div style="padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <h4>⭐ Favoritos</h4>
+                        <p>Salve seus versículos preferidos</p>
+                    </div>
+                    <div style="padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <h4>📝 Anotações</h4>
+                        <p>Faça anotações pessoais sincronizadas</p>
+                    </div>
+                </div>
+
+                <div id="dailyVerse" style="margin: 30px 0; padding: 30px; background: linear-gradient(135deg, var(--primary-gold) 0%, var(--accent) 100%); border-radius: 15px; color: white; text-align: center;">
+                    <h3>📖 Versículo do Dia</h3>
+                    <p style="font-size: 1.3em; margin: 20px 0; font-style: italic;">
+                        "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna."
+                    </p>
+                    <p style="font-weight: bold;">João 3:16</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="login" class="section">
+            <div class="card">
+                <h2>🔐 Login / Cadastro</h2>
+                <div id="loginForm">
+                    <h3>Entrar</h3>
+                    <div class="form-group">
+                        <label>E-mail:</label>
+                        <input type="email" id="loginEmail" placeholder="seu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha:</label>
+                        <input type="password" id="loginPassword" placeholder="Sua senha">
+                    </div>
+                    <button class="btn" onclick="login()">Entrar</button>
+                    <button class="btn btn-secondary" onclick="toggleForm()">Criar Conta</button>
+                    <p style="margin-top: 15px;"><a href="#" onclick="alert('Função de recuperação de senha em desenvolvimento')">Esqueci minha senha</a></p>
+                </div>
+
+                <div id="registerForm" style="display:none;">
+                    <h3>Criar Conta</h3>
+                    <div class="form-group">
+                        <label>Nome Completo:</label>
+                        <input type="text" id="registerName" placeholder="Seu nome">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail:</label>
+                        <input type="email" id="registerEmail" placeholder="seu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp:</label>
+                        <input type="tel" id="registerWhatsapp" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha:</label>
+                        <input type="password" id="registerPassword" placeholder="Crie uma senha">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar Senha:</label>
+                        <input type="password" id="registerPasswordConfirm" placeholder="Confirme sua senha">
+                    </div>
+                    <button class="btn" onclick="register()">Criar Conta</button>
+                    <button class="btn btn-secondary" onclick="toggleForm()">Já tenho conta</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÍBLIA -->
+        <div id="bible" class="section">
+            <div class="card">
+                <h2>📖 Bíblia Sagrada</h2>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Buscar versículos, palavras ou temas..." style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--primary-gold);">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+
+                <div class="reading-controls">
+                    <select id="bookSelect" onchange="loadChapters()">
+                        <option value="">Selecione um Livro</option>
+                        <option value="genesis">Gênesis</option>
+                        <option value="exodo">Êxodo</option>
+                        <option value="levitico">Levítico</option>
+                        <option value="numeros">Números</option>
+                        <option value="deuteronomio">Deuteronômio</option>
+                        <option value="josue">Josué</option>
+                        <option value="salmos">Salmos</option>
+                        <option value="proverbios">Provérbios</option>
+                        <option value="mateus">Mateus</option>
+                        <option value="marcos">Marcos</option>
+                        <option value="lucas">Lucas</option>
+                        <option value="joao">João</option>
+                        <option value="atos">Atos</option>
+                        <option value="romanos">Romanos</option>
+                        <option value="apocalipse">Apocalipse</option>
+                    </select>
+
+                    <select id="chapterSelect" onchange="loadVerses()">
+                        <option value="">Capítulo</option>
+                    </select>
+
+                    <button class="btn" onclick="previousChapter()">⬅️ Anterior</button>
+                    <button class="btn" onclick="nextChapter()">Próximo ➡️</button>
+                </div>
+
+                <div class="reading-controls">
+                    <label>Tamanho da Fonte:</label>
+                    <input type="range" id="fontSizeRange" min="14" max="28" value="18" onchange="changeFontSize(this.value)">
+                    <span id="fontSizeValue">18px</span>
+                </div>
+
+                <div class="reading-controls">
+                    <button class="btn" onclick="toggleAudio()">🔊 Ler em Voz Alta</button>
+                    <button class="btn btn-secondary" onclick="stopAudio()">⏹️ Parar</button>
+                    <select id="voiceSelect">
+                        <option value="0">Voz 1</option>
+                        <option value="1">Voz 2</option>
+                    </select>
+                    <label>Velocidade:</label>
+                    <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1">
+                </div>
+
+                <div class="reading-controls">
+                    <button class="btn" style="background: yellow; color: black;" onclick="setHighlightColor('yellow')">🟨 Amarelo</button>
+                    <button class="btn" style="background: green; color: white;" onclick="setHighlightColor('green')">🟩 Verde</button>
+                    <button class="btn" style="background: blue; color: white;" onclick="setHighlightColor('blue')">🟦 Azul</button>
+                    <button class="btn" style="background: pink; color: black;" onclick="setHighlightColor('pink')">🟪 Rosa</button>
+                </div>
+
+                <div id="bibleContent" class="bible-reader">
+                    <p style="text-align: center; color: var(--primary-gold); font-size: 1.2em;">
+                        Selecione um livro e capítulo para começar a leitura
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAVORITOS -->
+        <div id="favorites" class="section">
+            <div class="card">
+                <h2>⭐ Meus Favoritos</h2>
+                <div class="form-group">
+                    <label>Filtrar por Categoria:</label>
+                    <select id="favoriteFilter" onchange="filterFavorites()">
+                        <option value="all">Todos</option>
+                        <option value="fe">Fé</option>
+                        <option value="promessas">Promessas</option>
+                        <option value="cura">Cura</option>
+                        <option value="estudos">Estudos</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                <div id="favoritesList" class="favorites-list">
+                    <p style="text-align: center; color: var(--primary-gold);">Você ainda não tem favoritos. Comece marcando versículos na Bíblia!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANOTAÇÕES -->
+        <div id="notes" class="section">
+            <div class="card">
+                <h2>📝 Minhas Anotações</h2>
+                <button class="btn" onclick="showAddNote()">➕ Nova Anotação</button>
+                
+                <div id="addNoteForm" style="display:none; margin: 20px 0;">
+                    <div class="form-group">
+                        <label>Título:</label>
+                        <input type="text" id="noteTitle" placeholder="Título da anotação">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoria:</label>
+                        <select id="noteCategory">
+                            <option value="estudos">Estudos</option>
+                            <option value="sermoes">Sermões</option>
+                            <option value="devocionais">Devocionais</option>
+                            <option value="reflexoes">Reflexões</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Conteúdo:</label>
+                        <textarea id="noteContent" rows="5" placeholder="Escreva sua anotação..."></textarea>
+                    </div>
+                    <button class="btn" onclick="saveNote()">💾 Salvar</button>
+                    <button class="btn btn-secondary" onclick="cancelNote()">❌ Cancelar</button>
+                </div>
+
+                <div id="notesList" class="notes-list">
+                    <p style="text-align: center; color: var(--primary-gold);">Você ainda não tem anotações. Crie sua primeira anotação!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAPAS -->
+        <div id="covers" class="section">
+            <div class="card">
+                <h2>🎨 Personalizar Capa</h2>
+                <p>Escolha a capa que mais combina com você:</p>
+                
+                <div class="cover-gallery">
+                    <div class="cover-option cover-dourado" onclick="selectCover('dourado')">
+                        <h3>✨ Dourado</h3>
+                        <p>Elegante e clássico</p>
+                    </div>
+                    <div class="cover-option cover-madeira" onclick="selectCover('madeira')">
+                        <h3>🪵 Madeira</h3>
+                        <p>Natural e acolhedor</p>
+                    </div>
+                    <div class="cover-option cover-couro" onclick="selectCover('couro')">
+                        <h3>📕 Couro</h3>
+                        <p>Tradicional e sofisticado</p>
+                    </div>
+                    <div class="cover-option cover-minimalista" onclick="selectCover('minimalista')">
+                        <h3>⚪ Minimalista</h3>
+                        <p>Limpo e moderno</p>
+                    </div>
+                    <div class="cover-option cover-futurista" onclick="selectCover('futurista')">
+                        <h3>🚀 Futurista</h3>
+                        <p>Tecnológico e vibrante</p>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 30px;">
+                    <label>Personalizar com seu nome:</label>
+                    <input type="text" id="coverName" placeholder="Digite seu nome">
+                    <button class="btn" onclick="saveCoverName()">💾 Salvar Nome</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESTATÍSTICAS -->
+        <div id="stats" class="section">
+            <div class="card">
+                <h2>📊 Suas Estatísticas</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="statDaysReading">0</div>
+                        <div class="stat-label">Dias Lendo</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="statChaptersRead">0</div>
+                        <div class="stat-label">Capítulos Lidos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="statBooksCompleted">0</div>
+                        <div class="stat-label">Livros Completos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="statFavorites">0</div>
+                        <div class="stat-label">Favoritos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="statNotes">0</div>
+                        <div class="stat-label">Anotações</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="statShares">0</div>
+                        <div class="stat-label">Compartilhamentos</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h3>📅 Histórico de Leitura</h3>
+                    <div id="readingHistory" style="max-height: 300px; overflow-y: auto;">
+                        <p style="text-align: center; color: var(--primary-gold);">Seu histórico aparecerá aqui conforme você lê</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÕES -->
+        <div id="settings" class="section">
+            <div class="card">
+                <h2>⚙️ Configurações</h2>
+                
+                <h3>🔔 Notificações</h3>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="dailyVerseNotif" checked> Versículo Diário
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>Horário da Notificação:</label>
+                    <input type="time" id="notifTime" value="08:00">
+                </div>
+
+                <h3 style="margin-top: 30px;">👤 Perfil</h3>
+                <div class="form-group">
+                    <label>Nome:</label>
+                    <input type="text" id="profileName" placeholder="Seu nome">
+                </div>
+                <div class="form-group">
+                    <label>E-mail:</label>
+                    <input type="email" id="profileEmail" placeholder="seu@email.com">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp:</label>
+                    <input type="tel" id="profileWhatsapp" placeholder="(00) 00000-0000">
+                </div>
+                <button class="btn" onclick="saveProfile()">💾 Salvar Perfil</button>
+
+                <h3 style="margin-top: 30px;">🔒 Segurança</h3>
+                <button class="btn btn-secondary" onclick="changePassword()">🔑 Alterar Senha</button>
+                <button class="btn btn-secondary" onclick="exportData()">📥 Exportar Dados</button>
+                <button class="btn btn-secondary" onclick="deleteAccount()" style="background: #d32f2f;">🗑️ Excluir Conta</button>
+
+                <h3 style="margin-top: 30px;">ℹ️ Sobre</h3>
+                <p><strong>Versão:</strong> 1.0.0</p>
+                <p><strong>Desenvolvido por:</strong> WL Tech</p>
+                <button class="btn btn-secondary" onclick="showSection('admin')">🔐 Acesso Admin</button>
+            </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div id="admin" class="section">
+            <div class="card admin-panel">
+                <h2>🔐 Painel Administrativo</h2>
+                
+                <div id="adminLogin">
+                    <h3>Login de Administrador</h3>
+                    <div class="form-group">
+                        <label>E-mail ADM:</label>
+                        <input type="email" id="adminEmail" value="wendelmendes956@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha:</label>
+                        <input type="password" id="adminPassword" placeholder="WLADM2306">
+                    </div>
+                    <button class="btn" onclick="adminLogin()">Entrar como Admin</button>
+                </div>
+
+                <div id="adminPanel" style="display:none;">
+                    <h3>👥 Gerenciar Usuários</h3>
+                    <div class="user-list" id="userList">
+                        <div class="user-item">
+                            <div>
+                                <strong>João Silva</strong><br>
+                                <small>joao@email.com</small>
+                            </div>
+                            <div>
+                                <button class="btn btn-secondary">Editar</button>
+                                <button class="btn btn-secondary">Bloquear</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px;">📢 Enviar Notificação</h3>
+                    <div class="form-group">
+                        <label>Título:</label>
+                        <input type="text" id="notifTitle" placeholder="Título da notificação">
+                    </div>
+                    <div class="form-group">
+                        <label>Mensagem:</label>
+                        <textarea id="notifMessage" rows="3" placeholder="Mensagem..."></textarea>
+                    </div>
+                    <button class="btn" onclick="sendNotification()">📤 Enviar para Todos</button>
+
+                    <h3 style="margin-top: 30px;">📊 Estatísticas Gerais</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">1,234</div>
+                            <div class="stat-label">Usuários Ativos</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">5,678</div>
+                            <div class="stat-label">Capítulos Lidos</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">890</div>
+                            <div class="stat-label">Compartilhamentos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <h3>WL BÍBLIA VIRTUAL</h3>
+        <p>Aplicativo criado com tecnologia avançada para estudo e leitura da Bíblia</p>
+        <p style="margin: 15px 0;">
+            <a href="#" onclick="alert('Suporte: wendelmendes956@gmail.com')">Suporte</a> |
+            <a href="#" onclick="alert('Política de Privacidade')">Privacidade</a> |
+            <a href="#" onclick="alert('Contato: wendelmendes956@gmail.com')">Contato</a>
+        </p>
+        <p>&copy; 2024 WL BÍBLIA VIRTUAL - Todos os direitos reservados</p>
+    </footer>
+
+    <script>
+        // DADOS SIMULADOS DA BÍBLIA
+        const bibleData = {
+            genesis: {
+                name: "Gênesis",
+                chapters: 50,
+                verses: {
+                    1: [
+                        "No princípio, criou Deus os céus e a terra.",
+                        "E a terra era sem forma e vazia; e havia trevas sobre a face do abismo; e o Espírito de Deus se movia sobre a face das águas.",
+                        "E disse Deus: Haja luz. E houve luz.",
+                        "E viu Deus que era boa a luz; e fez Deus separação entre a luz e as trevas.",
+                        "E Deus chamou à luz Dia; e às trevas chamou Noite. E foi a tarde e a manhã: o dia primeiro."
+                    ]
+                }
+            },
+            joao: {
+                name: "João",
+                chapters: 21,
+                verses: {
+                    3: [
+                        "E havia entre os fariseus um homem chamado Nicodemos, príncipe dos judeus.",
+                        "Este foi ter de noite com Jesus e disse-lhe: Rabi, bem sabemos que és Mestre vindo de Deus; porque ninguém pode fazer estes sinais que tu fazes, se Deus não for com ele.",
+                        "Jesus respondeu e disse-lhe: Na verdade, na verdade te digo que aquele que não nascer de novo não pode ver o Reino de Deus.",
+                        "Disse-lhe Nicodemos: Como pode um homem nascer, sendo velho? Porventura, pode tornar a entrar no ventre de sua mãe e nascer?",
+                        "Jesus respondeu: Na verdade, na verdade te digo que aquele que não nascer da água e do Espírito não pode entrar no Reino de Deus.",
+                        "O que é nascido da carne é carne, e o que é nascido do Espírito é espírito.",
+                        "Não te maravilhes de te ter dito: Necessário vos é nascer de novo.",
+                        "O vento assopra onde quer, e ouves a sua voz, mas não sabes donde vem, nem para onde vai; assim é todo aquele que é nascido do Espírito.",
+                        "Nicodemos respondeu e disse-lhe: Como pode ser isso?",
+                        "Jesus respondeu e disse-lhe: Tu és mestre em Israel e não sabes isso?",
+                        "Na verdade, na verdade te digo que nós dizemos o que sabemos e testificamos o que vimos, e não aceitais o nosso testemunho.",
+                        "Se vos falei de coisas terrestres, e não crestes, como crereis, se vos falar das celestiais?",
+                        "Ora, ninguém subiu ao céu, senão o que desceu do céu, o Filho do Homem, que está no céu.",
+                        "E, como Moisés levantou a serpente no deserto, assim importa que o Filho do Homem seja levantado,",
+                        "para que todo aquele que nele crê não pereça, mas tenha a vida eterna.",
+                        "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.",
+                        "Porque Deus enviou o seu Filho ao mundo não para que condenasse o mundo, mas para que o mundo fosse salvo por ele."
+                    ]
+                }
+            },
+            salmos: {
+                name: "Salmos",
+                chapters: 150,
+                verses: {
+                    23: [
+                        "O SENHOR é o meu pastor; nada me faltará.",
+                        "Deitar-me faz em verdes pastos, guia-me mansamente a águas tranquilas.",
+                        "Refrigera a minha alma; guia-me pelas veredas da justiça por amor do seu nome.",
+                        "Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, porque tu estás comigo; a tua vara e o teu cajado me consolam.",
+                        "Preparas uma mesa perante mim na presença dos meus inimigos, unges a minha cabeça com óleo, o meu cálice transborda.",
+                        "Certamente que a bondade e a misericórdia me seguirão todos os dias da minha vida; e habitarei na Casa do SENHOR por longos dias."
+                    ]
+                }
+            }
+        };
+
+        // VARIÁVEIS GLOBAIS
+        let currentUser = null;
+        let currentBook = null;
+        let currentChapter = null;
+        let highlightColor = 'yellow';
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let favorites = [];
+        let notes = [];
+        let highlights = {};
+        let readingHistory = [];
+        let stats = {
+            daysReading: 0,
+            chaptersRead: 0,
+            booksCompleted: 0,
+            favorites: 0,
+            notes: 0,
+            shares: 0
+        };
+
+        // INICIALIZAÇÃO
+        window.onload = function() {
+            loadFromLocalStorage();
+            updateStats();
+            showDailyVerse();
+            setupSearch();
+        };
+
+        // NAVEGAÇÃO
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            if (sectionId === 'stats') {
+                updateStats();
+            }
+        }
+
+        // TEMA
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            document.body.classList.toggle('dark-mode');
+            saveToLocalStorage();
+        }
+
+        // LOGIN/REGISTRO
+        function toggleForm() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+            }
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showNotification('⚠️ Preencha todos os campos');
+                return;
+            }
+
+            // Simulação de login
+            currentUser = {
+                email: email,
+                name: 'Usuário',
+                loginDate: new Date()
+            };
+
+            document.getElementById('loginBtn').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'inline-block';
+            
+            showNotification('✅ Login realizado com sucesso!');
+            showSection('home');
+            saveToLocalStorage();
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const whatsapp = document.getElementById('registerWhatsapp').value;
+            const password = document.getElementById('registerPassword').value;
+            const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+
+            if (!name || !email || !whatsapp || !password || !passwordConfirm) {
+                showNotification('⚠️ Preencha todos os campos');
+                return;
+            }
+
+            if (password !== passwordConfirm) {
+                showNotification('⚠️ As senhas não coincidem');
+                return;
+            }
+
+            currentUser = {
+                name: name,
+                email: email,
+                whatsapp: whatsapp,
+                registerDate: new Date()
+            };
+
+            showNotification('✅ Conta criada com sucesso!');
+            toggleForm();
+            saveToLocalStorage();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginBtn').style.display = 'inline-block';
+            document.getElementById('logoutBtn').style.display = 'none';
+            showNotification('👋 Até logo!');
+            showSection('home');
+            saveToLocalStorage();
+        }
+
+        // BÍBLIA
+        function loadChapters() {
+            const bookSelect = document.getElementById('bookSelect');
+            const chapterSelect = document.getElementById('chapterSelect');
+            const book = bookSelect.value;
+
+            chapterSelect.innerHTML = '<option value="">Capítulo</option>';
+
+            if (book && bibleData[book]) {
+                currentBook = book;
+                const chapters = bibleData[book].chapters;
+                
+                for (let i = 1; i <= chapters; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Capítulo ${i}`;
+                    chapterSelect.appendChild(option);
+                }
+            }
+        }
+
+        function loadVerses() {
+            const chapterSelect = document.getElementById('chapterSelect');
+            const chapter = parseInt(chapterSelect.value);
+            const bibleContent = document.getElementById('bibleContent');
+
+            if (!currentBook || !chapter) return;
+
+            currentChapter = chapter;
+
+            if (bibleData[currentBook].verses[chapter]) {
+                const verses = bibleData[currentBook].verses[chapter];
+                let html = `<h3 style="color: var(--primary-gold); margin-bottom: 20px;">${bibleData[currentBook].name} ${chapter}</h3>`;
+
+                verses.forEach((verse, index) => {
+                    const verseNum = index + 1;
+                    const verseId = `${currentBook}-${chapter}-${verseNum}`;
+                    const highlightClass = highlights[verseId] || '';
+                    
+                    html += `
+                        <div class="verse ${highlightClass}" id="${verseId}" onclick="selectVerse('${verseId}')">
+                            <span class="verse-number">${verseNum}</span>
+                            ${verse}
+                        </div>
+                    `;
+                });
+
+                bibleContent.innerHTML = html;
+                addToHistory(currentBook, chapter);
+                updateStats();
+            } else {
+                bibleContent.innerHTML = '<p style="text-align: center; color: var(--primary-gold);">Capítulo em desenvolvimento</p>';
+            }
+        }
+
+        function previousChapter() {
+            const chapterSelect = document.getElementById('chapterSelect');
+            let chapter = parseInt(chapterSelect.value);
+            
+            if (chapter > 1) {
+                chapter--;
+                chapterSelect.value = chapter;
+                loadVerses();
+            }
+        }
+
+        function nextChapter() {
+            const chapterSelect = document.getElementById('chapterSelect');
+            const maxChapters = bibleData[currentBook].chapters;
+            let chapter = parseInt(chapterSelect.value);
+            
+            if (chapter < maxChapters) {
+                chapter++;
+                chapterSelect.value = chapter;
+                loadVerses();
+            }
+        }
+
+        function changeFontSize(size) {
+            document.getElementById('fontSizeValue').textContent = size + 'px';
+            document.getElementById('bibleContent').style.fontSize = size + 'px';
+        }
+
+        // MARCAÇÕES
+        function setHighlightColor(color) {
+            highlightColor = color;
+            showNotification(`🎨 Cor de marcação: ${color}`);
+        }
+
+        function selectVerse(verseId) {
+            const verse = document.getElementById(verseId);
+            
+            // Remove highlight anterior
+            verse.className = 'verse';
+            
+            // Adiciona novo highlight
+            verse.classList.add(`highlighted-${highlightColor}`);
+            highlights[verseId] = `highlighted-${highlightColor}`;
+            
+            saveToLocalStorage();
+            showVerseOptions(verseId);
+        }
+
+        function showVerseOptions(verseId) {
+            const verse = document.getElementById(verseId).textContent;
+            const [book, chapter, verseNum] = verseId.split('-');
+            
+            const options = `
+                <div style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary-gold); padding: 20px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.3); z-index: 3000; max-width: 90%;">
+                    <p style="color: white; margin-bottom: 15px;"><strong>${bibleData[book].name} ${chapter}:${verseNum}</strong></p>
+                    <div class="share-buttons">
+                        <button class="share-btn share-whatsapp" onclick="shareVerse('${verseId}', 'whatsapp')">📱 WhatsApp</button>
+                        <button class="share-btn share-facebook" onclick="shareVerse('${verseId}', 'facebook')">📘 Facebook</button>
+                        <button class="share-btn share-instagram" onclick="shareVerse('${verseId}', 'instagram')">📷 Instagram</button>
+                        <button class="share-btn share-twitter" onclick="shareVerse('${verseId}', 'twitter')">🐦 Twitter</button>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn" onclick="addToFavorites('${verseId}')">⭐ Favoritar</button>
+                        <button class="btn btn-secondary" onclick="closeVerseOptions()">❌ Fechar</button>
+                    </div>
+                </div>
+            `;
+            
+            const existingOptions = document.getElementById('verseOptions');
+            if (existingOptions) {
+                existingOptions.remove();
+            }
+            
+            const div = document.createElement('div');
+            div.id = 'verseOptions';
+            div.innerHTML = options;
+            document.body.appendChild(div);
+        }
+
+        function closeVerseOptions() {
+            const options = document.getElementById('verseOptions');
+            if (options) {
+                options.remove();
+            }
+        }
+
+        // COMPARTILHAR
+        function shareVerse(verseId, platform) {
+            const verse = document.getElementById(verseId).textContent.replace(/^\d+\s*/, '');
+            const [book, chapter, verseNum] = verseId.split('-');
+            const reference = `${bibleData[book].name} ${chapter}:${verseNum}`;
+            const text = `"${verse}"\n\n${reference}\n\n📖 Compartilhado via WL BÍBLIA VIRTUAL`;
+            
+            let url = '';
+            
+            switch(platform) {
+                case 'whatsapp':
+                    url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                    break;
+                case 'facebook':
+                    url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(text)}`;
+                    break;
+                case 'instagram':
+                    showNotification('📷 Copie o texto e cole no Instagram!');
+                    navigator.clipboard.writeText(text);
+                    return;
+                case 'twitter':
+                    url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+                    break;
+            }
+            
+            if (url) {
+                window.open(url, '_blank');
+                stats.shares++;
+                updateStats();
+                saveToLocalStorage();
+            }
+            
+            closeVerseOptions();
+        }
+
+        // FAVORITOS
+        function addToFavorites(verseId) {
+            const verse = document.getElementById(verseId).textContent;
+            const [book, chapter, verseNum] = verseId.split('-');
+            
+            const favorite = {
+                id: verseId,
+                book: bibleData[book].name,
+                chapter: chapter,
+                verse: verseNum,
+                text: verse,
+                category: 'outros',
+                date: new Date()
+            };
+            
+            favorites.push(favorite);
+            stats.favorites++;
+            updateStats();
+            saveToLocalStorage();
+            showNotification('⭐ Adicionado aos favoritos!');
+            closeVerseOptions();
+            displayFavorites();
+        }
+
+        function displayFavorites() {
+            const favoritesList = document.getElementById('favoritesList');
+            
+            if (favorites.length === 0) {
+                favoritesList.innerHTML = '<p style="text-align: center; color: var(--primary-gold);">Você ainda não tem favoritos.</p>';
+                return;
+            }
+            
+            let html = '';
+            favorites.forEach((fav, index) => {
+                html += `
+                    <div class="favorite-item">
+                        <strong>${fav.book} ${fav.chapter}:${fav.verse}</strong>
+                        <p>${fav.text}</p>
+                        <small>Categoria: ${fav.category}</small>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-secondary" onclick="removeFavorite(${index})">🗑️ Remover</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            favoritesList.innerHTML = html;
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            stats.favorites--;
+            updateStats();
+            saveToLocalStorage();
+            displayFavorites();
+            showNotification('🗑️ Removido dos favoritos');
+        }
+
+        function filterFavorites() {
+            // Implementar filtro por categoria
+            displayFavorites();
+        }
+
+        // ANOTAÇÕES
+        function showAddNote() {
+            document.getElementById('addNoteForm').style.display = 'block';
+        }
+
+        function cancelNote() {
+            document.getElementById('addNoteForm').style.display = 'none';
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+        }
+
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value;
+            const category = document.getElementById('noteCategory').value;
+            const content = document.getElementById('noteContent').value;
+            
+            if (!title || !content) {
+                showNotification('⚠️ Preencha título e conteúdo');
+                return;
+            }
+            
+            const note = {
+                id: Date.now(),
+                title: title,
+                category: category,
+                content: content,
+                date: new Date()
+            };
+            
+            notes.push(note);
+            stats.notes++;
+            updateStats();
+            saveToLocalStorage();
+            cancelNote();
+            displayNotes();
+            showNotification('✅ Anotação salva!');
+        }
+
+        function displayNotes() {
+            const notesList = document.getElementById('notesList');
+            
+            if (notes.length === 0) {
+                notesList.innerHTML = '<p style="text-align: center; color: var(--primary-gold);">Você ainda não tem anotações.</p>';
+                return;
+            }
+            
+            let html = '';
+            notes.forEach((note, index) => {
+                html += `
+                    <div class="note-item">
+                        <h4>${note.title}</h4>
+                        <small>Categoria: ${note.category} | ${new Date(note.date).toLocaleDateString()}</small>
+                        <p style="margin-top: 10px;">${note.content}</p>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-secondary" onclick="removeNote(${index})">🗑️ Excluir</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            notesList.innerHTML = html;
+        }
+
+        function removeNote(index) {
+            notes.splice(index, 1);
+            stats.notes--;
+            updateStats();
+            saveToLocalStorage();
+            displayNotes();
+            showNotification('🗑️ Anotação excluída');
+        }
+
+        // ÁUDIO
+        function toggleAudio() {
+            if (!currentBook || !currentChapter) {
+                showNotification('⚠️ Selecione um capítulo primeiro');
+                return;
+            }
+            
+            const verses = bibleData[currentBook].verses[currentChapter];
+            if (!verses) return;
+            
+            const text = verses.join(' ');
+            const speed = document.getElementById('speedRange').value;
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.rate = parseFloat(speed);
+            currentUtterance.lang = 'pt-BR';
+            
+            speechSynthesis.speak(currentUtterance);
+            showNotification('🔊 Leitura iniciada');
+        }
+
+        function stopAudio() {
+            speechSynthesis.cancel();
+            showNotification('⏹️ Leitura pausada');
+        }
+
+        // CAPAS
+        function selectCover(coverType) {
+            document.querySelectorAll('.cover-option').forEach(cover => {
+                cover.classList.remove('selected');
+            });
+            
+            event.target.closest('.cover-option').classList.add('selected');
+            saveToLocalStorage();
+            showNotification(`✅ Capa ${coverType} selecionada!`);
+        }
+
+        function saveCoverName() {
+            const name = document.getElementById('coverName').value;
+            if (name) {
+                showNotification(`✅ Nome "${name}" salvo na capa!`);
+                saveToLocalStorage();
+            }
+        }
+
+        // ESTATÍSTICAS
+        function updateStats() {
+            document.getElementById('statDaysReading').textContent = stats.daysReading;
+            document.getElementById('statChaptersRead').textContent = stats.chaptersRead;
+            document.getElementById('statBooksCompleted').textContent = stats.booksCompleted;
+            document.getElementById('statFavorites').textContent = favorites.length;
+            document.getElementById('statNotes').textContent = notes.length;
+            document.getElementById('statShares').textContent = stats.shares;
+            
+            displayReadingHistory();
+        }
+
+        function addToHistory(book, chapter) {
+            const entry = {
+                book: bibleData[book].name,
+                chapter: chapter,
+                date: new Date()
+            };
+            
+            readingHistory.unshift(entry);
+            if (readingHistory.length > 50) {
+                readingHistory = readingHistory.slice(0, 50);
+            }
+            
+            stats.chaptersRead++;
+            saveToLocalStorage();
+        }
+
+        function displayReadingHistory() {
+            const historyDiv = document.getElementById('readingHistory');
+            
+            if (readingHistory.length === 0) {
+                historyDiv.innerHTML = '<p style="text-align: center; color: var(--primary-gold);">Seu histórico aparecerá aqui</p>';
+                return;
+            }
+            
+            let html = '';
+            readingHistory.slice(0, 10).forEach(entry => {
+                html += `
+                    <div style="padding: 10px; margin: 5px 0; background: rgba(212,175,55,0.1); border-radius: 5px;">
+                        <strong>${entry.book} ${entry.chapter}</strong>
+                        <small style="float: right;">${new Date(entry.date).toLocaleDateString()}</small>
+                    </div>
+                `;
+            });
+            
+            historyDiv.innerHTML = html;
+        }
+
+        // BUSCA
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                if (query.length < 3) {
+                    document.getElementById('searchResults').innerHTML = '';
+                    return;
+                }
+                
+                // Simulação de busca
+                const results = [];
+                Object.keys(bibleData).forEach(bookKey => {
+                    const book = bibleData[bookKey];
+                    Object.keys(book.verses).forEach(chapter => {
+                        book.verses[chapter].forEach((verse, index) => {
+                            if (verse.toLowerCase().includes(query)) {
+                                results.push({
+                                    book: book.name,
+                                    bookKey: bookKey,
+                                    chapter: chapter,
+                                    verse: index + 1,
+                                    text: verse
+                                });
+                            }
+                        });
+                    });
+                });
+                
+                displaySearchResults(results);
+            });
+        }
+
+        function displaySearchResults(results) {
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<p style="padding: 10px;">Nenhum resultado encontrado</p>';
+                return;
+            }
+            
+            let html = '';
+            results.slice(0, 10).forEach(result => {
+                html += `
+                    <div class="search-result-item" onclick="goToVerse('${result.bookKey}', ${result.chapter}, ${result.verse})">
+                        <strong>${result.book} ${result.chapter}:${result.verse}</strong>
+                        <p>${result.text.substring(0, 100)}...</p>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        function goToVerse(book, chapter, verse) {
+            document.getElementById('bookSelect').value = book;
+            loadChapters();
+            document.getElementById('chapterSelect').value = chapter;
+            loadVerses();
+            showSection('bible');
+            
+            setTimeout(() => {
+                const verseElement = document.getElementById(`${book}-${chapter}-${verse}`);
+                if (verseElement) {
+                    verseElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    verseElement.style.background = 'rgba(212,175,55,0.3)';
+                    setTimeout(() => {
+                        verseElement.style.background = '';
+                    }, 2000);
+                }
+            }, 500);
+            
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('searchInput').value = '';
+        }
+
+        // ADMIN
+        function adminLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (email === 'wendelmendes956@gmail.com' && password === 'WLADM2306') {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                showNotification('✅ Acesso admin concedido');
+            } else {
+                showNotification('❌ Credenciais inválidas');
+            }
+        }
+
+        function sendNotification() {
+            const title = document.getElementById('notifTitle').value;
+            const message = document.getElementById('notifMessage').value;
+            
+            if (!title || !message) {
+                showNotification('⚠️ Preencha todos os campos');
+                return;
+            }
+            
+            showNotification(`📢 ${title}: ${message}`);
+            document.getElementById('notifTitle').value = '';
+            document.getElementById('notifMessage').value = '';
+        }
+
+        // CONFIGURAÇÕES
+        function saveProfile() {
+            showNotification('✅ Perfil atualizado!');
+            saveToLocalStorage();
+        }
+
+        function changePassword() {
+            showNotification('🔑 Função em desenvolvimento');
+        }
+
+        function exportData() {
+            const data = {
+                favorites: favorites,
+                notes: notes,
+                highlights: highlights,
+                stats: stats,
+                readingHistory: readingHistory
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wl-biblia-backup.json';
+            a.click();
+            
+            showNotification('📥 Dados exportados!');
+        }
+
+        function deleteAccount() {
+            if (confirm('⚠️ Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // NOTIFICAÇÕES
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showDailyVerse() {
+            // Versículo do dia já está no HTML
+            if (Notification.permission === 'granted') {
+                new Notification('📖 WL BÍBLIA VIRTUAL', {
+                    body: 'Seu versículo diário está disponível!',
+                    icon: '📖'
+                });
+            }
+        }
+
+        // ARMAZENAMENTO LOCAL
+        function saveToLocalStorage() {
+            const data = {
+                currentUser: currentUser,
+                favorites: favorites,
+                notes: notes,
+                highlights: highlights,
+                stats: stats,
+                readingHistory: readingHistory,
+                theme: document.body.classList.contains('dark-mode') ? 'dark' : 'light'
+            };
+            
+            localStorage.setItem('wlBibliaData', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            const data = localStorage.getItem('wlBibliaData');
+            
+            if (data) {
+                const parsed = JSON.parse(data);
+                currentUser = parsed.currentUser;
+                favorites = parsed.favorites || [];
+                notes = parsed.notes || [];
+                highlights = parsed.highlights || {};
+                stats = parsed.stats || {
+                    daysReading: 0,
+                    chaptersRead: 0,
+                    booksCompleted: 0,
+                    favorites: 0,
+                    notes: 0,
+                    shares: 0
+                };
+                readingHistory = parsed.readingHistory || [];
+                
+                if (parsed.theme === 'dark') {
+                    document.body.classList.remove('light-mode');
+                    document.body.classList.add('dark-mode');
+                }
+                
+                if (currentUser) {
+                    document.getElementById('loginBtn').style.display = 'none';
+                    document.getElementById('logoutBtn').style.display = 'inline-block';
+                }
+                
+                displayFavorites();
+                displayNotes();
+            }
+        }
+
+        // Solicitar permissão para notificações
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>
